@@ -1,0 +1,53 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card">
+    <div class="card-body">
+        <p id="calendar-status" role="status">Проверяем доступ к Google Calendar…</p>
+        <a id="google-auth" class="btn btn-primary d-none" href="{{ auth_url }}">Авторизоваться в Google</a>
+        <button type="button" id="google-logout" class="btn btn-outline-danger d-none">Выйти из Google</button>
+    </div>
+</div>
+{% endblock %}
+{% block script %}
+{{ super() }}
+<script>
+(async function () {
+    const status = document.getElementById('calendar-status');
+    const auth = document.getElementById('google-auth');
+    const logout = document.getElementById('google-logout');
+
+    function showAuthorization(authorized) {
+        status.textContent = authorized ? 'Авторизация пройдена' : 'Требуется авторизация';
+        auth.classList.toggle('d-none', authorized);
+        logout.classList.toggle('d-none', !authorized);
+    }
+
+    async function requestOk(url) {
+        const response = await fetch(url, {cache: 'no-store'});
+        return response.ok && (await response.json()).status === 'ok';
+    }
+
+    logout.addEventListener('click', async () => {
+        logout.disabled = true;
+        status.textContent = 'Выходим из Google…';
+        try {
+            if (await requestOk({{ logout_url | tojson }})) {
+                showAuthorization(false);
+                return;
+            }
+        } catch {
+            // Ошибку сети и отказ сервера показываем одинаково.
+        } finally {
+            logout.disabled = false;
+        }
+        status.textContent = 'Не удалось выйти из Google. Попробуйте ещё раз.';
+    });
+
+    try {
+        showAuthorization(await requestOk({{ health_url | tojson }}));
+    } catch {
+        showAuthorization(false);
+    }
+})();
+</script>
+{% endblock %}

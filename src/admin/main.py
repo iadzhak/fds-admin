@@ -1,0 +1,31 @@
+from starlette_admin import I18nConfig
+from starlette_admin.contrib.sqla import Admin
+
+from src.admin.auth import AuthBackend
+from src.admin.views import (
+    config_view,
+    event_group_view,
+    google_view,
+    report_view,
+    student_view,
+    teacher_view,
+)
+from src.core import SessionLocal, settings
+
+i18n_config = I18nConfig(default_locale="ru")
+
+admin = Admin(
+    SessionLocal,
+    i18n_config=i18n_config,
+    title="Admin panel",
+    auth_provider=AuthBackend(),
+    secret_key=settings.secret_key,
+    templates_dir="src/admin/templates",
+)
+
+admin.add_view(student_view)
+admin.add_view(teacher_view)
+admin.add_view(report_view)
+admin.add_view(event_group_view)
+admin.add_view(google_view)
+admin.add_view(config_view)

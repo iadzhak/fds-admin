@@ -1,0 +1,16 @@
+services:
+  pg:
+    image: postgres:16.16-trixie
+    env_file: .env
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+
+  admin:
+    build: .
+    ports:
+      - "8000:8000"
+
+volumes:
+  pg_data:
