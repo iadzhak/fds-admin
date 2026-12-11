@@ -8,4 +8,4 @@ RUN uv sync --no-dev --frozen --no-install-project
 
 COPY . .
 
-ENTRYPOINT ["uv", "run", "uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["uv", "run", "--no-sync", "uvicorn", "src.app:app", "--host", "0.0.0.0", "--port", "8000"]

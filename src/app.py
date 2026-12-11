@@ -4,7 +4,7 @@ from fastapi.responses import JSONResponse
 
 from src.admin import AuthSessionMiddleware, admin
 from src.api import router
-from src.core import exceptions, settings
+from src.core import exc, settings
 from src.lifespan import lifespan
 
 if settings.sentry_dsn:
@@ -15,8 +15,8 @@ app.include_router(router)
 admin.mount_to(app)
 
 
-@app.exception_handler(exceptions.BaseError)
-async def exception_handler(request: Request, exc: exceptions.BaseError):
+@app.exception_handler(exc.BaseError)
+async def exception_handler(request: Request, exc: exc.BaseError):
     return JSONResponse(
         content=exc.content,
         status_code=exc.status_code,

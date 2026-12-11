@@ -3,12 +3,12 @@ from collections.abc import Iterator
 from contextlib import contextmanager
 
 import aiohttp
-from aiogoogle.excs import AiogoogleError, AuthError, HTTPError
+from aiogoogle.excs import AiogoogleError, HTTPError
+from fastapi import status
 
-from src.core.exceptions import GoogleError
+from src.core.exc import GoogleError
 
-_AUTH_OAUTH_ERRORS = {"invalid_grant", "invalid_client", "unauthorized_client"}
-_RETRYABLE_STATUSES = {429, 500, 502, 503, 504}
+_RETRYABLE_STATUSES = {429, 500, 502, 503}
 _RETRYABLE_403_REASONS = {"rateLimitExceeded", "userRateLimitExceeded", "quotaExceeded"}
 
 
@@ -38,29 +38,56 @@ def _error_reason(exc: HTTPError) -> str | None:
 
 def translate(exc: Exception) -> Exception:
     """Переводит ошибки aiogoogle/сети в доменные; неизвестные возвращает как есть."""
-    if isinstance(exc, AuthError):
-        return GoogleError("Google отклонил авторизацию (401).")
     if isinstance(exc, HTTPError):
-        status = exc.res.status_code if exc.res is not None else None
+        upstream_status = exc.res.status_code if exc.res is not None else None
         reason = _error_reason(exc)
-        if status == 400 and reason in _AUTH_OAUTH_ERRORS:
-            return GoogleError(f"Google отклонил креды: {reason}.")
-        if status in _RETRYABLE_STATUSES or (
-            status == 403 and reason in _RETRYABLE_403_REASONS
+        if reason in {"invalid_client", "unauthorized_client"}:
+            return GoogleError(
+                f"Google отклонил OAuth-клиент приложения: {reason}.",
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            )
+        if reason == "invalid_grant" or upstream_status == 401:
+            return GoogleError(
+                "Google отклонил авторизацию. Подключите аккаунт заново.",
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
+        if upstream_status == 504:
+            return GoogleError(
+                "Google не ответил вовремя.",
+                status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            )
+        if upstream_status in _RETRYABLE_STATUSES or (
+            upstream_status == 403 and reason in _RETRYABLE_403_REASONS
         ):
+            message = f"Google Calendar временно недоступен (HTTP {upstream_status})."
+            retry_after = _retry_after(exc)
+            if retry_after is not None:
+                message += f" Повторите запрос через {retry_after:g} с."
+            return GoogleError(message)
+        if upstream_status == 403:
             return GoogleError(
-                f"Google Calendar временно недоступен (HTTP {status})."
-                f"Повторите запрос через: {_retry_after(exc)}",
+                "Google отказал в доступе. Проверьте права на календарь.",
+                status_code=status.HTTP_403_FORBIDDEN,
             )
-        if status in (403, 404):
+        if upstream_status == 404:
             return GoogleError(
-                f"Нет доступа к календарю или он не найден (HTTP {status})."
+                "Google не нашёл календарь. Проверьте ID календаря и права доступа.",
+                status_code=status.HTTP_502_BAD_GATEWAY,
             )
-        return GoogleError(f"Ошибка Google API (HTTP {status}).")
-    if isinstance(exc, (aiohttp.ClientError, asyncio.TimeoutError)):
+        message = "Ошибка Google API."
+        if upstream_status is not None:
+            message = f"Ошибка Google API (HTTP {upstream_status})."
+        return GoogleError(message, status_code=status.HTTP_502_BAD_GATEWAY)
+    if isinstance(exc, asyncio.TimeoutError):
+        return GoogleError(
+            "Google не ответил вовремя.", status_code=status.HTTP_504_GATEWAY_TIMEOUT
+        )
+    if isinstance(exc, aiohttp.ClientError):
         return GoogleError("Не удалось связаться с Google.")
     if isinstance(exc, AiogoogleError):
-        return GoogleError(f"Ошибка aiogoogle: {exc}")
+        return GoogleError(
+            f"Ошибка aiogoogle: {exc}", status_code=status.HTTP_502_BAD_GATEWAY
+        )
     return exc
 
 

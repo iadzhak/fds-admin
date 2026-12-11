@@ -4,9 +4,10 @@ from datetime import datetime
 
 from aiogoogle import Aiogoogle
 from aiogoogle.auth.creds import ClientCreds, UserCreds
+from fastapi import status
 
 from src.clients.google_calendar.errors import translate_errors
-from src.core.exceptions import GoogleError
+from src.core.exc import GoogleError
 
 GOOGLE_CALENDAR_SCOPES = ["https://www.googleapis.com/auth/calendar"]
 MAX_RESULTS = 250  # максимум, который отдаёт Google за один запрос
@@ -55,7 +56,10 @@ class GoogleCalendar:
         if not self._user_creds.get("access_token") and not self._user_creds.get(
             "refresh_token"
         ):
-            raise GoogleError("Google-креды не найдены. Пройдите авторизацию.")
+            raise GoogleError(
+                "Google-креды не найдены. Пройдите авторизацию.",
+                status_code=status.HTTP_403_FORBIDDEN,
+            )
 
     def get_authorize_uri(self, redirect_uri: str) -> str:
         """Получить ссылку для авторизации."""
