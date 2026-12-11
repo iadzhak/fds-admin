@@ -6,6 +6,14 @@ services:
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--entrypoints.web.address=:80"
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.root.rule=Path(`/`)"
+      - "traefik.http.routers.root.entrypoints=web"
+      - "traefik.http.routers.root.service=noop@internal"
+      - "traefik.http.routers.root.middlewares=root-to-admin"
+      - 'traefik.http.middlewares.root-to-admin.redirectregex.regex=^(https?://[^/]+)/([?].*)?$$'
+      - 'traefik.http.middlewares.root-to-admin.redirectregex.replacement=$${1}/admin$${2}'
     ports:
       - "80:80"
       - "8080:8080"
