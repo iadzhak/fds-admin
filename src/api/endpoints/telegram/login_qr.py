@@ -31,7 +31,7 @@ async def qr_events(qr):
                     qr_url=qr.url,
                     expires_at=qr.expires.isoformat(),
                 )
-                await waiter
+                me = await waiter
             except TimeoutError:
                 await qr.recreate()
                 continue
@@ -39,6 +39,7 @@ async def qr_events(qr):
                 if not waiter.done():
                     waiter.cancel()
                     await asyncio.gather(waiter, return_exceptions=True)
+            logger.info('Telegram подключен. ID аккаунта: %s', me.id)
             yield qr_message(next_step=None)
             return
     except errors.SessionPasswordNeededError:

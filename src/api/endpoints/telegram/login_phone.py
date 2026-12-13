@@ -2,12 +2,14 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from telethon import errors
 
+from src.core import get_logger
 from src.core.types import E164Phone
 from src.deps import TelegramDep
 
 from .common import login_step
 
 router = APIRouter()
+logger = get_logger('telegram')
 
 
 class PhoneLoginIn(BaseModel):
@@ -43,7 +45,7 @@ async def login_phone(tg: TelegramDep, data: PhoneLoginIn):
 async def login_code(tg: TelegramDep, data: CodeLoginIn):
     async with login_step(tg):
         try:
-            await tg.sign_in(
+            me = await tg.sign_in(
                 phone=data.phone,
                 code=data.code,
                 phone_code_hash=data.phone_code_hash,
@@ -62,6 +64,7 @@ async def login_code(tg: TelegramDep, data: CodeLoginIn):
                     'next_step': 'enter_phone',
                 },
             ) from exc
+        logger.info('Telegram подключен. ID аккаунта: %s', me.id)
         return {'next_step': None}
 
 
@@ -69,9 +72,10 @@ async def login_code(tg: TelegramDep, data: CodeLoginIn):
 async def login_password(tg: TelegramDep, data: PasswordLoginIn):
     async with login_step(tg):
         try:
-            await tg.sign_in(password=data.password)
+            me = await tg.sign_in(password=data.password)
         except errors.PasswordHashInvalidError as exc:
             raise HTTPException(
                 400, {'message': 'Неверный пароль.', 'next_step': 'enter_password'}
             ) from exc
+        logger.info('Telegram подключен. ID аккаунта: %s', me.id)
         return {'next_step': None}
