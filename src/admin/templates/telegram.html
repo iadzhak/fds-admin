@@ -1,0 +1,30 @@
+{% extends "layout.html" %}
+{% block content %}
+<section class="card"><div class="card-body" id="telegram"
+    data-logout="{{ request.url_for('telegram_logout') }}"
+    data-health="{{ request.url_for('telegram_health') }}"
+    {% for step in ['bot', 'phone', 'code', 'password', 'qr'] %}
+    data-{{ step }}="{{ request.url_for('login_' ~ step) }}"
+    {% endfor %}>
+    <p role="status" id="tg-status">Проверяем подключение…</p>
+    <button hidden class="btn" id="tg-retry">Повторить проверку</button>
+    <button hidden type="button" class="btn btn-outline-danger" id="tg-logout">Выйти из Telegram</button>
+    <div hidden id="tg-methods">
+        <p>Выберите способ входа</p>
+        <button class="btn" data-method="bot">Бот-токен</button>
+        <button class="btn" data-method="phone">Номер телефона</button>
+        <button class="btn" data-method="qr">QR-код</button>
+    </div>
+    <form hidden id="tg-form">
+        <label for="tg-input" class="form-label"></label>
+        <input id="tg-input" required class="form-control mb-2">
+        <button class="btn btn-primary" type="submit">Продолжить</button>
+    </form>
+    <canvas id="tg-qr" hidden aria-label="QR-код для входа в Telegram"></canvas>
+    <div><button hidden id="tg-cancel" class="btn mt-2">Отмена</button></div>
+</div></section>
+{% endblock %}
+{% block script %}
+{{ super() }}
+<script type="module" src="{{ static_url(request, 'js/telegram.js') }}"></script>
+{% endblock %}

@@ -5,7 +5,7 @@ from src.core import BaseORM
 
 
 class Teacher(BaseORM):
-    __tablename__ = "teachers"
+    __tablename__ = 'teachers'
 
     id: Mapped[int] = mapped_column(SmallInteger, primary_key=True)
     first_name: Mapped[str] = mapped_column(String(25), nullable=False)
@@ -13,4 +13,4 @@ class Teacher(BaseORM):
 
     @property
     def full_name(self) -> str:
-        return f"{self.first_name} {self.last_name}"
+        return f'{self.first_name} {self.last_name}'

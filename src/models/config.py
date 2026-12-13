@@ -8,12 +8,12 @@ from src.core import BaseORM
 
 
 class Config(BaseORM):
-    __tablename__ = "config"
+    __tablename__ = 'config'
 
     __table_args__ = (
-        CheckConstraint("time_end > time_start", name="ck_time_start_end"),
+        CheckConstraint('time_end > time_start', name='ck_time_start_end'),
         CheckConstraint(
-            "lesson_duration > 0 AND lesson_duration <= 180", name="ck_lesson_duration"
+            'lesson_duration > 0 AND lesson_duration <= 180', name='ck_lesson_duration'
         ),
     )
 
@@ -29,7 +29,7 @@ class Config(BaseORM):
 
     # Длительность урока (мин.)
     lesson_duration: Mapped[int] = mapped_column(
-        SmallInteger, nullable=False, server_default=text("45")
+        SmallInteger, nullable=False, server_default=text('45')
     )
 
     # Google user creds

@@ -19,12 +19,12 @@ class AuthBackend(AuthProvider):
             username == settings.superuser_login
             and password == settings.superuser_password
         ):
-            request.session["username"] = username
+            request.session['username'] = username
             return
-        raise LoginFailed("Некорректные данные.")
+        raise LoginFailed('Некорректные данные.')
 
     async def authenticate(self, request: Request) -> AdminUser | None:
-        username = request.session.get("username")
+        username = request.session.get('username')
         if username == settings.superuser_login:
             return AdminUser(settings.superuser_login)
         return None

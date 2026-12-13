@@ -9,26 +9,26 @@ from src.repos import TeacherRepo
 async def validate_unique_id(request, field, value, form_values) -> None:
     teachers = TeacherRepo(request.state.session)
     if await teachers.exists(value):
-        raise ValueError("Этот id уже занят.")
+        raise ValueError('Этот id уже занят.')
 
 
 class TeacherView(ModelView):
-    icon = "fa-solid fa-user-tie"
+    icon = 'fa-solid fa-user-tie'
 
-    menu_label = "Преподаватели"
-    display_name = "Преподаватель"
+    menu_label = 'Преподаватели'
+    display_name = 'Преподаватель'
 
     fields = [
         IntegerField(
-            "id",
+            'id',
             required=True,
             validators=[number_range(1, 32_767), validate_unique_id],
         ),
         StringField(
-            "first_name", label="Имя", required=True, validators=[length(1, 25)]
+            'first_name', label='Имя', required=True, validators=[length(1, 25)]
         ),
         StringField(
-            "last_name", label="Фамилия", required=True, validators=[length(1, 25)]
+            'last_name', label='Фамилия', required=True, validators=[length(1, 25)]
         ),
     ]
 

@@ -30,19 +30,19 @@ class ReportService:
         groups = await self._event_groups.all()
 
         teachers_map = {t.id: t.full_name for t in await self._teachers.all()}
-        teachers_map[None] = "Студия"
+        teachers_map[None] = 'Студия'
 
         aggregated = aggregate_events(events, groups)
 
         output = io.BytesIO()
         names = {
-            key: teachers_map.get(key, f"Преподаватель #{key}") for key in aggregated
+            key: teachers_map.get(key, f'Преподаватель #{key}') for key in aggregated
         }
-        with xlsxwriter.Workbook(output, {"in_memory": True}) as workbook:
+        with xlsxwriter.Workbook(output, {'in_memory': True}) as workbook:
             sheet = workbook.add_worksheet()
-            caption = workbook.add_format({"bold": True, "font_size": 16})
-            day_format = workbook.add_format({"bold": True, "font_size": 12})
-            bold = workbook.add_format({"bold": True})
+            caption = workbook.add_format({'bold': True, 'font_size': 16})
+            day_format = workbook.add_format({'bold': True, 'font_size': 12})
+            bold = workbook.add_format({'bold': True})
             row = 0
             for key in sorted(names, key=lambda key: (key is not None, names[key])):
                 sheet.write_string(row, 0, names[key], caption)
@@ -55,7 +55,7 @@ class ReportService:
                     sheet.write_string(
                         day_row,
                         col,
-                        f"{clock.WEEKDAYS[day.weekday()]} {day:%d.%m}",
+                        f'{clock.WEEKDAYS[day.weekday()]} {day:%d.%m}',
                         day_format,
                     )
                     row = max(row, _write_day(sheet, day_row + 1, col, sections, bold))
@@ -65,16 +65,16 @@ class ReportService:
 
 def _write_day(sheet, row, col, sections, bold) -> int:
     for name in sorted(
-        sections, key=lambda name: (name is not None, (name or "").casefold())
+        sections, key=lambda name: (name is not None, (name or '').casefold())
     ):
         if name is not None:
             sheet.write_string(row + 1, col, name, bold)
             row += 2
         for event in sections[name]:
             minutes = (event.end - event.start) // timedelta(minutes=1)
-            details = f" ({minutes} мин)"
+            details = f' ({minutes} мин)'
             if event.summary:
-                details += f" {event.summary}"
-            sheet.write_rich_string(row, col, bold, f"{event.start:%H:%M}", details)
+                details += f' {event.summary}'
+            sheet.write_rich_string(row, col, bold, f'{event.start:%H:%M}', details)
             row += 1
     return row

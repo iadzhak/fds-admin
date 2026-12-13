@@ -6,17 +6,17 @@ from src.models import EventGroup
 
 
 class EventGroupView(ModelView):
-    icon = "fa-solid fa-table-list"
+    icon = 'fa-solid fa-table-list'
 
-    menu_label = "Категории в отчете"
-    display_name = "Категория"
+    menu_label = 'Категории в отчете'
+    display_name = 'Категория'
 
     fields = [
         StringField(
-            "name", label="Название", required=True, validators=[length(1, 25)]
+            'name', label='Название', required=True, validators=[length(1, 25)]
         ),
         StringField(
-            "pattern", label="Шаблон", required=True, validators=[length(1, 50)]
+            'pattern', label='Шаблон', required=True, validators=[length(1, 50)]
         ),
     ]
 

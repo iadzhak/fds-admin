@@ -5,7 +5,7 @@ from src.models import EventGroup
 
 
 def aggregate_events(
-    events: list[GoogleEvent], groups: list[EventGroup], null_id: str = "Студия"
+    events: list[GoogleEvent], groups: list[EventGroup], null_id: str = 'Студия'
 ) -> dict:
     """Агрегирует занятия по преподавателям -> дням -> группе уроков."""
 

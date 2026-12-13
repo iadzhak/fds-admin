@@ -5,7 +5,7 @@ from src.core import BaseORM
 
 
 class Student(BaseORM):
-    __tablename__ = "students"
+    __tablename__ = 'students'
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     first_name: Mapped[str] = mapped_column(String(25), nullable=True)

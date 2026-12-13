@@ -1,20 +1,23 @@
-from typing import Annotated
+from collections.abc import Callable, Coroutine
+from typing import Annotated, Any
 
 from fastapi import Depends, HTTPException, Request, status
 from sqlalchemy.ext.asyncio import AsyncSession
+from telethon import TelegramClient
 
 from src.clients import GoogleCalendar
 from src.core import get_session, settings
+from src.lifespan import setup_telegram_client
 from src.repos import ConfigRepo, EventGroupRepo, TeacherRepo
 from src.services import ReportService
 
 
 # Authentication
 async def is_superuser(request: Request):
-    if request.session.get("username") != settings.superuser_login:
+    if request.session.get('username') != settings.superuser_login:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Только для авторизованных пользователей.",
+            detail='Только для авторизованных пользователей.',
         )
 
 
@@ -64,3 +67,22 @@ async def get_report_service(
 
 
 ReportServiceDep = Annotated[ReportService, Depends(get_report_service)]
+
+
+# Telegram
+async def get_telegram_client(request: Request) -> TelegramClient:
+    return request.app.state.telegram_client
+
+
+CoroutineCallback = Callable[[], Coroutine[Any, Any, None]]
+
+
+async def set_telegram_client(request: Request) -> CoroutineCallback:
+    async def helper():
+        await setup_telegram_client(request.app)
+
+    return helper
+
+
+TelegramDep = Annotated[TelegramClient, Depends(get_telegram_client)]
+TelegramSetDep = Annotated[CoroutineCallback, Depends(set_telegram_client)]

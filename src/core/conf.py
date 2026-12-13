@@ -1,11 +1,15 @@
+from pathlib import Path
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
 
 class Settings(BaseSettings):
     secret_key: str
     superuser_login: str
     superuser_password: str
-    tz_name: str = "Europe/Moscow"
+    tz_name: str = 'Europe/Moscow'
 
     # Observability
     sentry_dsn: str | None = None
@@ -18,8 +22,8 @@ class Settings(BaseSettings):
     @property
     def client_creds(self) -> dict:
         return {
-            "client_id": self.google_client_id,
-            "client_secret": self.google_client_secret,
+            'client_id': self.google_client_id,
+            'client_secret': self.google_client_secret,
         }
 
     # DB
@@ -31,9 +35,15 @@ class Settings(BaseSettings):
 
     @property
     def db_uri(self) -> str:
-        return f"postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}@{self.db_host}:{self.db_port}/{self.postgres_db}"
+        return f'postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}@{self.db_host}:{self.db_port}/{self.postgres_db}'
 
-    model_config = SettingsConfigDict(env_file=".env")
+    model_config = SettingsConfigDict(env_file='.env')
+
+    # TELEGRAM
+    tg_api_id: int
+    tg_api_hash: str
+    tg_bot_token: str | None = None
+    tg_session_path: Path = PROJECT_ROOT / 'data' / 'bot.session'
 
 
 settings = Settings()

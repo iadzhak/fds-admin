@@ -12,31 +12,31 @@ from src.models import Student
 
 
 class StudentView(ModelView):
-    icon = "fa-solid fa-people-group"
+    icon = 'fa-solid fa-people-group'
 
-    menu_label = "Ученики"
-    display_name = "Ученик"
+    menu_label = 'Ученики'
+    display_name = 'Ученик'
 
     fields = [
-        "id",
+        'id',
         StringField(
-            "first_name", label="Имя", required=True, validators=[length(1, 25)]
+            'first_name', label='Имя', required=True, validators=[length(1, 25)]
         ),
         StringField(
-            "last_name", label="Фамилия", required=True, validators=[length(1, 25)]
+            'last_name', label='Фамилия', required=True, validators=[length(1, 25)]
         ),
-        StringField("phone", label="Телефон"),
-        "tg_id",
+        StringField('phone', label='Телефон'),
+        'tg_id',
     ]
 
     async def validate(self, request: Request, data: dict[str, Any]) -> None:
         await super().validate(request, data)
 
         try:
-            data["phone"] = Phone(data["phone"])
+            data['phone'] = Phone(data['phone'])
         except ValidationError:
             raise FormValidationError(
-                {"phone": "Некорректный номер телефона."}
+                {'phone': 'Некорректный номер телефона.'}
             ) from None
 
 

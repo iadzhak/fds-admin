@@ -3,7 +3,7 @@ from zoneinfo import ZoneInfo
 
 from src.core.conf import settings
 
-WEEKDAYS = ("ПН", "ВТ", "СР", "ЧТ", "ПТ", "СБ", "ВС")
+WEEKDAYS = ('ПН', 'ВТ', 'СР', 'ЧТ', 'ПТ', 'СБ', 'ВС')
 
 
 def now() -> datetime:

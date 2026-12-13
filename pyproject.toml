@@ -8,6 +8,7 @@ dependencies = [
     "aiogoogle>=5.22.0",
     "alembic>=1.20.1",
     "asyncpg>=0.32.0",
+    "cryptg>=0.6.1",
     "fastapi[standard]>=0.165.2",
     "phonenumbers>=9.0.45",
     "pydantic>=2.14.4",
@@ -15,6 +16,7 @@ dependencies = [
     "sentry-sdk>=3.0.2",
     "sqlalchemy[asyncio]>=2.1.10",
     "starlette-admin[i18n]>=1.0.4",
+    "telethon>=1.46.0",
     "uvicorn>=0.56.0",
     "xlsxwriter>=3.3.5",
 ]
@@ -31,3 +33,6 @@ dev = [
 
 [tool.ruff.lint]
 select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
+
+[tool.ruff.format]
+quote-style = "single"
