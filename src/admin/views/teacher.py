@@ -2,6 +2,7 @@ from starlette_admin import IntegerField, StringField
 from starlette_admin.contrib.sqla import ModelView
 from starlette_admin.validators import length, number_range
 
+from src.core import const
 from src.models import Teacher
 from src.repos import TeacherRepo
 
@@ -25,10 +26,16 @@ class TeacherView(ModelView):
             validators=[number_range(1, 32_767), validate_unique_id],
         ),
         StringField(
-            'first_name', label='Имя', required=True, validators=[length(1, 25)]
+            'first_name',
+            label='Имя',
+            required=True,
+            validators=[length(1, const.PERSON_NAME_MAX_LENGTH)],
         ),
         StringField(
-            'last_name', label='Фамилия', required=True, validators=[length(1, 25)]
+            'last_name',
+            label='Фамилия',
+            required=True,
+            validators=[length(1, const.PERSON_NAME_MAX_LENGTH)],
         ),
     ]
 

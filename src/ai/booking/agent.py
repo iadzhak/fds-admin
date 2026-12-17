@@ -1,0 +1,36 @@
+from contextlib import asynccontextmanager
+
+from langchain.agents import create_agent
+from langgraph.checkpoint.base import BaseCheckpointSaver
+from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
+
+from src.ai.booking.model import yandex_model
+from src.ai.booking.prompt import build_prompt
+from src.ai.booking.state import Context, State
+from src.ai.booking.tools import create_booking, finish, get_available_slots, handoff
+from src.core import settings
+
+
+def build_agent(checkpointer: BaseCheckpointSaver | None = None):
+    return create_agent(
+        model=yandex_model,
+        state_schema=State,
+        context_schema=Context,
+        middleware=[build_prompt],
+        tools=[handoff, get_available_slots, create_booking, finish],
+        checkpointer=checkpointer,
+    )
+
+
+CACHE = {'setup': True}
+
+
+@asynccontextmanager
+async def build_agent_postgres_checkpointer():
+    async with AsyncPostgresSaver.from_conn_string(
+        settings.db_uri_checkpointer
+    ) as checkpointer:
+        if CACHE['setup']:
+            await checkpointer.setup()
+            CACHE['setup'] = False
+        yield build_agent(checkpointer)

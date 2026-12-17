@@ -5,7 +5,7 @@ from fastapi import APIRouter
 from fastapi.responses import StreamingResponse
 from telethon import errors
 
-from src.core import get_logger
+from src.core import const, get_logger
 from src.deps import TelegramDep
 
 from .common import login_step
@@ -43,7 +43,7 @@ async def qr_events(qr):
             yield qr_message(next_step=None)
             return
     except errors.SessionPasswordNeededError:
-        yield qr_message(next_step='enter_password')
+        yield qr_message(next_step=const.TG_LOGIN_ENTER_PASSWORD)
     except errors.FloodWaitError as exc:
         yield qr_message(error='Повторите попытку позже.', retry_after=exc.seconds)
     except Exception:

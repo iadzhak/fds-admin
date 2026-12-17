@@ -126,7 +126,7 @@ class GoogleCalendar:
                 if not page_token:
                     break
 
-    async def get_events(self, start: datetime, end: datetime) -> list:
+    async def get_events(self, start: datetime, end: datetime) -> list[GoogleEvent]:
         return [event async for event in self._get_events_iter(start, end)]
 
     async def create_event(

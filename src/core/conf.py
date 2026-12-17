@@ -37,13 +37,24 @@ class Settings(BaseSettings):
     def db_uri(self) -> str:
         return f'postgresql+asyncpg://{self.postgres_user}:{self.postgres_password}@{self.db_host}:{self.db_port}/{self.postgres_db}'
 
-    model_config = SettingsConfigDict(env_file='.env')
+    @property
+    def db_uri_checkpointer(self) -> str:
+        return f'postgres://{self.postgres_user}:{self.postgres_password}@{self.db_host}:{self.db_port}/{self.postgres_db}?sslmode=disable'
+
+    model_config = SettingsConfigDict(env_file='.env', extra='ignore')
 
     # TELEGRAM
     tg_api_id: int
     tg_api_hash: str
     tg_bot_token: str | None = None
     tg_session_path: Path = PROJECT_ROOT / 'data' / 'bot.session'
+
+    # AI
+    ml_classifier_path: Path = PROJECT_ROOT / 'data' / 'ml_classifier.joblib'
+    yandex_api_key: str = ''
+    yandex_base_url: str = ''
+    yandex_model: str = ''
+    yandex_organization: str = ''
 
 
 settings = Settings()

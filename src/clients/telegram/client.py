@@ -1,6 +1,6 @@
 from telethon import TelegramClient, events
 
-from src.clients.telegram.handlers import incoming
+from src.clients.telegram.handlers import on_incoming, on_outgoing
 from src.core import settings
 
 
@@ -15,6 +15,7 @@ def create_telegram_client() -> TelegramClient:
         catch_up=True,
     )
 
-    client.add_event_handler(incoming, events.NewMessage(incoming=True))
+    client.add_event_handler(on_incoming, events.NewMessage(incoming=True))
+    client.add_event_handler(on_outgoing, events.NewMessage(outgoing=True))
 
     return client

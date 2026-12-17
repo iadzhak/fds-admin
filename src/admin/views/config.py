@@ -3,6 +3,7 @@ from starlette_admin import IntegerField, TimeField
 from starlette_admin.contrib.sqla import ModelView
 from starlette_admin.validators import number_range
 
+from src.core import const
 from src.models import Config
 
 
@@ -36,7 +37,25 @@ class ConfigView(ModelView):
             'lesson_duration',
             label='Длительность урока (мин.)',
             required=True,
+            validators=[number_range(1, const.MAX_LESSON_DURATION_MINUTES)],
+        ),
+        IntegerField(
+            'slot_step',
+            label='Шаг уроков (мин.)',
+            required=True,
             validators=[number_range(1, 180)],
+        ),
+        IntegerField(
+            'handoff_delta',
+            label='Handoff (мин.)',
+            required=True,
+            validators=[number_range(0, 5000)],
+        ),
+        IntegerField(
+            'retention_period_days',
+            label='Retention (д.)',
+            required=True,
+            validators=[number_range(0, 365)],
         ),
     ]
 

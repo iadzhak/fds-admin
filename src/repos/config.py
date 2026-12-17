@@ -1,32 +1,44 @@
 from sqlalchemy import select, update
+from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.models import Config
-from src.repos.base import BaseRepo
 
 
-class ConfigRepo(BaseRepo):
+class ConfigRepo:
     _id = 1
 
+    def __init__(self, session_maker: async_sessionmaker[AsyncSession]) -> None:
+        self._session_maker = session_maker
+
     async def _create(self) -> Config:
-        config = Config(id=self._id)
-        self._session.add(config)
-        await self._session.commit()
-        return config
+        async with self._session_maker() as session:
+            stmt = insert(Config).values(id=self._id)
+            stmt = stmt.on_conflict_do_update(
+                index_elements=['id'], set_={'id': stmt.excluded.id}
+            )
+            stmt = stmt.returning(Config)
+            result = await session.execute(stmt)
+            await session.commit()
+            return result.scalar_one()
 
     async def get(self) -> Config:
-        config = await self._session.get(Config, self._id)
+        async with self._session_maker() as session:
+            config = await session.get(Config, self._id)
         if not config:
             return await self._create()
         return config
 
     async def get_user_creds(self) -> dict | None:
-        result = await self._session.execute(
-            select(Config.user_creds).where(Config.id == self._id)
-        )
-        return result.scalar_one_or_none()
+        async with self._session_maker() as session:
+            result = await session.execute(
+                select(Config.user_creds).where(Config.id == self._id)
+            )
+            return result.scalar_one_or_none()
 
     async def refresh_user_creds(self, data: dict) -> None:
-        await self._session.execute(
-            update(Config).where(Config.id == self._id).values(user_creds=data)
-        )
-        await self._session.commit()
+        async with self._session_maker() as session:
+            await session.execute(
+                update(Config).where(Config.id == self._id).values(user_creds=data)
+            )
+            await session.commit()

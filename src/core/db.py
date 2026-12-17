@@ -1,5 +1,6 @@
 from collections.abc import AsyncIterator
 
+from sqlalchemy import MetaData
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -16,3 +17,12 @@ async def get_session() -> AsyncIterator[AsyncSession]:
 
 class BaseORM(DeclarativeBase):
     """Base ORM model."""
+
+    metadata = MetaData(
+        naming_convention={
+            'pk': '%(table_name)s_pkey',
+            'uq': '%(table_name)s_%(column_0_N_name)s_key',
+            'fk': '%(table_name)s_%(column_0_N_name)s_fkey',
+            'ix': 'ix_%(table_name)s_%(column_0_N_name)s',
+        }
+    )

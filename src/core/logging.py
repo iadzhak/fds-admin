@@ -1,7 +1,10 @@
 import logging
+from typing import Literal
+
+LOGGERS = Literal['telegram', 'inbox', 'ai', 'outbox', 'retention']
 
 
-def get_logger(name: str) -> logging.Logger:
+def get_logger(name: LOGGERS) -> logging.Logger:
     logger = logging.getLogger(name)
     logger.setLevel(logging.INFO)
     if not logger.handlers:

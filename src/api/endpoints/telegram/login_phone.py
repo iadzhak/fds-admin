@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 from telethon import errors
 
-from src.core import get_logger
+from src.core import const, get_logger
 from src.core.types import E164Phone
 from src.deps import TelegramDep
 
@@ -38,7 +38,10 @@ async def login_phone(tg: TelegramDep, data: PhoneLoginIn):
                     'next_step': 'enter_phone',
                 },
             ) from exc
-        return {'next_step': 'enter_code', 'phone_code_hash': sent.phone_code_hash}
+        return {
+            'next_step': const.TG_LOGIN_ENTER_CODE,
+            'phone_code_hash': sent.phone_code_hash,
+        }
 
 
 @router.post('/login/code')
@@ -51,10 +54,11 @@ async def login_code(tg: TelegramDep, data: CodeLoginIn):
                 phone_code_hash=data.phone_code_hash,
             )
         except errors.SessionPasswordNeededError:
-            return {'next_step': 'enter_password'}
+            return {'next_step': const.TG_LOGIN_ENTER_PASSWORD}
         except errors.PhoneCodeInvalidError as exc:
             raise HTTPException(
-                400, {'message': 'Неверный код.', 'next_step': 'enter_code'}
+                400,
+                {'message': 'Неверный код.', 'next_step': const.TG_LOGIN_ENTER_CODE},
             ) from exc
         except (errors.PhoneCodeExpiredError, errors.PhoneNumberUnoccupiedError) as exc:
             raise HTTPException(
@@ -75,7 +79,11 @@ async def login_password(tg: TelegramDep, data: PasswordLoginIn):
             me = await tg.sign_in(password=data.password)
         except errors.PasswordHashInvalidError as exc:
             raise HTTPException(
-                400, {'message': 'Неверный пароль.', 'next_step': 'enter_password'}
+                400,
+                {
+                    'message': 'Неверный пароль.',
+                    'next_step': const.TG_LOGIN_ENTER_PASSWORD,
+                },
             ) from exc
         logger.info('Telegram подключен. ID аккаунта: %s', me.id)
         return {'next_step': None}

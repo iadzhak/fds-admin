@@ -4,12 +4,15 @@ from starlette_admin.contrib.sqla import Admin
 from src.admin.auth import AuthBackend
 from src.admin.views import (
     config_view,
+    dialog_view,
     event_group_view,
     google_view,
     report_view,
     student_view,
     teacher_view,
     telegram_view,
+    tg_inbox_view,
+    tg_outbox_view,
 )
 from src.core import SessionLocal, settings
 
@@ -31,4 +34,7 @@ admin.add_view(report_view)
 admin.add_view(event_group_view)
 admin.add_view(google_view)
 admin.add_view(telegram_view)
+admin.add_view(dialog_view)
+admin.add_view(tg_inbox_view)
+admin.add_view(tg_outbox_view)
 admin.add_view(config_view)

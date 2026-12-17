@@ -6,7 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from telethon import TelegramClient
 
 from src.clients import GoogleCalendar
-from src.core import get_session, settings
+from src.core import SessionLocal, get_session, settings
 from src.lifespan import setup_telegram_client
 from src.repos import ConfigRepo, EventGroupRepo, TeacherRepo
 from src.services import ReportService
@@ -27,8 +27,8 @@ IsSuperUser = Depends(is_superuser)
 SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
-async def get_config_repo(s: SessionDep) -> ConfigRepo:
-    return ConfigRepo(s)
+async def get_config_repo() -> ConfigRepo:
+    return ConfigRepo(SessionLocal)
 
 
 async def get_teacher_repo(s: SessionDep) -> TeacherRepo:

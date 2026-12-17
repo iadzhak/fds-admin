@@ -1,0 +1,23 @@
+from dataclasses import dataclass
+from typing import NotRequired
+
+from langchain.agents import AgentState
+
+from src.clients import GoogleCalendar
+from src.repos import ConfigRepo, TeacherRepo
+from src.services import SlotCalculator
+
+
+class State(AgentState):
+    handoff: NotRequired[bool]
+    finished: NotRequired[bool]
+    result: NotRequired[str]
+
+
+@dataclass
+class Context:
+    student_name: str
+    teachers: TeacherRepo
+    config: ConfigRepo
+    calendar: GoogleCalendar
+    calculator: SlotCalculator
