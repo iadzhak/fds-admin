@@ -3,7 +3,7 @@ from datetime import timedelta
 from fastapi import APIRouter, HTTPException, Request, status
 from fastapi.responses import RedirectResponse
 
-from src.core import clock
+from src.core import clock, settings
 from src.deps import CalendarDep, ConfigDep, IsSuperUser
 
 router = APIRouter()
@@ -13,9 +13,8 @@ SUCCESS_REDIRECT = 'admin:google'
 
 
 @router.get('/auth', dependencies=[IsSuperUser])
-async def authorize(calendar: CalendarDep, request: Request):
-    redirect_uri = str(request.url_for(GOOGLE_CALLBACK))
-    uri = calendar.get_authorize_uri(redirect_uri)
+async def authorize(calendar: CalendarDep):
+    uri = calendar.get_authorize_uri(settings.google_redirect_uri)
     return RedirectResponse(uri)
 
 
@@ -27,8 +26,7 @@ async def callback(
     error: str | None = None,
     error_description: str | None = None,
 ):
-    redirect_uri = str(request.url_for(GOOGLE_CALLBACK))
-    calendar.get_authorize_uri(redirect_uri)
+    calendar.get_authorize_uri(settings.google_redirect_uri)
     if error is not None:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
@@ -48,7 +46,7 @@ async def callback(
         )
 
     await calendar.build_user_creds(code)
-    admin_url = request.url_for(SUCCESS_REDIRECT)
+    admin_url = request.url_for(SUCCESS_REDIRECT).path
     return RedirectResponse(admin_url)
 
 

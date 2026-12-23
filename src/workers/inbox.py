@@ -5,6 +5,7 @@ from langgraph.checkpoint.memory import InMemorySaver
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from src.ai import Context, build_agent_postgres_checkpointer, classify_message
+from src.ai.booking.state import dialog_thread_id
 from src.clients import GoogleCalendar
 from src.core import clock, get_logger, settings
 from src.models import Student
@@ -97,7 +98,9 @@ class InboxWorker:
                     new_dialog = True
 
                 configurable = {
-                    'configurable': {'thread_id': f'tg:{chat_id}:{dialog.dialog_id}'}
+                    'configurable': {
+                        'thread_id': dialog_thread_id(chat_id, dialog.dialog_id)
+                    }
                 }
                 ctx = await self._build_context(student, session)
                 try:

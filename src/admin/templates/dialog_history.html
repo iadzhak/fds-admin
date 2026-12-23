@@ -1,0 +1,89 @@
+{% extends "layout.html" %}
+{% block head_css %}
+{{ super() }}
+<style>
+    .page-wrapper > .page-header { display: none; }
+    .page-wrapper > .page-body { margin-top: .5rem; }
+    .dialog-history { width: 100%; max-width: 28rem; margin-inline: auto; }
+    #history { display: flex; flex-direction: column; gap: .75rem; }
+    .chat-message {
+        align-self: center;
+        max-width: min(85%, 68ch);
+        padding: .6rem .9rem;
+        border-radius: 1rem;
+        background: var(--tblr-bg-surface-secondary);
+        overflow-wrap: anywhere;
+    }
+    .chat-message[data-role="human"] {
+        align-self: flex-start;
+        border-end-start-radius: .25rem;
+    }
+    .chat-message:is([data-role="ai"], [data-role="tool"]) {
+        align-self: flex-end;
+        border-end-end-radius: .25rem;
+        background: rgba(var(--tblr-primary-rgb), .12);
+    }
+    .chat-message p { margin: .25rem 0 0; white-space: pre-wrap; }
+    .chat-message summary { cursor: pointer; }
+</style>
+{% endblock %}
+{% block content %}
+<div class="dialog-history">
+    <a href="{{ list_url }}" class="btn btn-outline-secondary mb-3">К списку диалогов</a>
+    <div class="card">
+        <div class="card-body">
+            <p id="history-status" role="status" class="mb-0">Загрузка истории…</p>
+            <ol id="history" data-url="{{ history_url }}" class="list-unstyled mb-0"></ol>
+        </div>
+    </div>
+</div>
+{% endblock %}
+{% block script %}
+{{ super() }}
+<script>
+    async function loadHistory() {
+        const history = document.getElementById('history');
+        const status = document.getElementById('history-status');
+        const roles = new Map([
+            ['human', 'Клиент'], ['ai', 'Ассистент'],
+            ['system', 'Система']
+        ]);
+        try {
+            const response = await fetch(history.dataset.url);
+            if (response.status === 404) {
+                status.textContent = 'История диалога не найдена.';
+                return;
+            }
+            if (!response.ok) throw new Error();
+            const {messages} = await response.json();
+            for (const message of messages) {
+                const item = document.createElement('li');
+                item.className = 'chat-message';
+                item.dataset.role = message.type;
+                const body = document.createElement('p');
+                body.textContent = Array.isArray(message.content)
+                    ? message.content.map(block => typeof block === 'string'
+                        ? block : block.text ?? JSON.stringify(block)).join('\n')
+                    : message.content;
+                if (message.type === 'tool') {
+                    const details = document.createElement('details');
+                    const summary = document.createElement('summary');
+                    summary.textContent = 'Результат вызова инструмента';
+                    details.append(summary, body);
+                    item.append(details);
+                } else {
+                    const author = document.createElement('strong');
+                    author.textContent = roles.get(message.type) ?? message.type;
+                    item.append(author, body);
+                }
+                history.append(item);
+            }
+            if (messages.length) status.hidden = true;
+            else status.textContent = 'В диалоге пока нет сообщений.';
+        } catch {
+            status.textContent = 'Не удалось загрузить историю диалога.';
+        }
+    }
+    loadHistory();
+</script>
+{% endblock %}

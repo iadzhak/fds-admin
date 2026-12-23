@@ -6,7 +6,7 @@ from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 
 from src.ai.booking.model import yandex_model
 from src.ai.booking.prompt import build_prompt
-from src.ai.booking.state import Context, State
+from src.ai.booking.state import Context, State, dialog_thread_id
 from src.ai.booking.tools import create_booking, finish, get_available_slots, handoff
 from src.core import settings
 
@@ -34,3 +34,13 @@ async def build_agent_postgres_checkpointer():
             await checkpointer.setup()
             CACHE['setup'] = False
         yield build_agent(checkpointer)
+
+
+async def delete_dialog_threads(keys: list[tuple[int, int]]) -> None:
+    if not keys:
+        return
+    async with build_agent_postgres_checkpointer() as agent:
+        for chat_id, dialog_id in keys:
+            await agent.checkpointer.adelete_thread(
+                dialog_thread_id(chat_id, dialog_id)
+            )

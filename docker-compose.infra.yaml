@@ -2,36 +2,38 @@ services:
   traefik:
     image: traefik:v3.8
     command:
-      - "--api.insecure=true"
       - "--providers.docker=true"
       - "--providers.docker.exposedbydefault=false"
       - "--entrypoints.web.address=:80"
-    labels:
-      - "traefik.enable=true"
-      - "traefik.http.routers.root.rule=Path(`/`)"
-      - "traefik.http.routers.root.entrypoints=web"
-      - "traefik.http.routers.root.service=noop@internal"
-      - "traefik.http.routers.root.middlewares=root-to-admin"
-      - 'traefik.http.middlewares.root-to-admin.redirectregex.regex=^(https?://[^/]+)/([?].*)?$$'
-      - 'traefik.http.middlewares.root-to-admin.redirectregex.replacement=$${1}/admin$${2}'
+      - "--entrypoints.web.http.redirections.entrypoint.to=websecure"
+      - "--entrypoints.web.http.redirections.entrypoint.scheme=https"
+      - "--entrypoints.websecure.address=:443"
+      - "--entrypoints.websecure.http.tls.certresolver=le"
+      - "--certificatesresolvers.le.acme.email=${ACME_EMAIL:-}"
+      - "--certificatesresolvers.le.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.le.acme.httpchallenge.entrypoint=web"
     ports:
       - "80:80"
-      - "8080:8080"
+      - "443:443"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
+      - letsencrypt:/letsencrypt
 
   dozzle:
     image: amir20/dozzle:latest
     environment:
       - DOZZLE_BASE=/logs
+      - DOZZLE_AUTH_PROVIDER=simple
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock
       - dozzle_data:/data
+      - ./dozzle/users.yml:/data/users.yml:ro
     labels:
       - "traefik.enable=true"
-      - "traefik.http.routers.dozzle.rule=PathPrefix(`/logs`)"
-      - "traefik.http.routers.dozzle.entrypoints=web"
+      - "traefik.http.routers.dozzle.rule=Host(`${APP_DOMAIN:-localhost}`) && PathPrefix(`/logs`)"
+      - "traefik.http.routers.dozzle.entrypoints=websecure"
       - "traefik.http.services.dozzle.loadbalancer.server.port=8080"
 
 volumes:
   dozzle_data:
+  letsencrypt:

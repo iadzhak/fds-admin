@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from src.ai.booking.agent import delete_dialog_threads
 from src.core import get_logger
 from src.repos import ConfigRepo, DialogRepo, TgInboxRepo, TgOutboxRepo
 
@@ -20,8 +21,10 @@ class RetentionWorker:
             inbox = TgInboxRepo(session)
             outbox = TgOutboxRepo(session)
             dialogs = DialogRepo(session)
+            keys = await dialogs.list_for_retention(retention_period)
+            await delete_dialog_threads(keys)
+            await dialogs.delete_many(keys)
             await inbox.delete_by_retention(retention_period)
             await outbox.delete_by_retention(retention_period)
-            await dialogs.delete_by_retention(retention_period)
             await session.commit()
             logger.info('Произведена очистка по retention.')
