@@ -13,6 +13,7 @@ wheels/
 .env
 dozzle/users.yml
 bot.session
+infra/
 
 # IDE data
 .idea/

@@ -22,18 +22,19 @@ def build_agent(checkpointer: BaseCheckpointSaver | None = None):
     )
 
 
-CACHE = {'setup': True}
-
-
 @asynccontextmanager
 async def build_agent_postgres_checkpointer():
     async with AsyncPostgresSaver.from_conn_string(
         settings.db_uri_checkpointer
     ) as checkpointer:
-        if CACHE['setup']:
-            await checkpointer.setup()
-            CACHE['setup'] = False
         yield build_agent(checkpointer)
+
+
+async def create_agent_schema():
+    async with AsyncPostgresSaver.from_conn_string(
+        settings.db_uri_checkpointer
+    ) as checkpointer:
+        await checkpointer.setup()
 
 
 async def delete_dialog_threads(keys: list[tuple[int, int]]) -> None:

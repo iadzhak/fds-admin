@@ -6,11 +6,30 @@ on:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
-  publish:
+  ruff:
     runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Check src with Ruff
+        uses: astral-sh/ruff-action@v3
+        with:
+          version: "0.17.6"
+          args: check src
+
+      - name: Check formatting in src
+        run: ruff format --check src
+
+  publish:
+    needs: ruff
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
         with:

@@ -38,7 +38,7 @@ services:
     env_file: .env
     environment:
       - DB_HOST=pg
-    command: uv run --no-sync alembic upgrade head
+    command: uv run --no-sync python -m bin.migrate
     depends_on:
       pg:
         condition: service_healthy
