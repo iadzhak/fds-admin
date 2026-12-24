@@ -25,7 +25,7 @@ async def handoff(reason: str, runtime: ToolRuntime[Context]):
     )
 
 
-@tool
+@tool(return_direct=True)
 async def finish(result: str, runtime: ToolRuntime[Context]):
     """Завершить диалог.
     Args:
