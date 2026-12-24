@@ -17,12 +17,14 @@ from src.admin.views import (
     tg_inbox_view,
     tg_outbox_view,
 )
+from src.admin.views.instruction import InstructionView
 from src.core import SessionLocal, settings
 
 i18n_config = I18nConfig(default_locale='ru')
 
 admin = Admin(
     SessionLocal,
+    index_view=InstructionView(),
     middlewares=[Middleware(AdminURLMiddleware)],
     i18n_config=i18n_config,
     title='Admin panel',
